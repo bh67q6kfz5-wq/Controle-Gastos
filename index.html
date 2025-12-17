@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controle Financeiro</title>
+<style>
+body{font-family:Arial;margin:10px}
+label{display:block;margin-top:8px}
+input,select,button{width:100%;padding:6px;margin-top:4px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{border:1px solid #ccc;padding:5px}
+button{margin-top:6px}
+</style>
+</head>
+<body>
+
+<h3>Novo Lançamento</h3>
+
+<select id="tipo"><option>Débito</option><option>Crédito</option></select>
+<input type="date" id="data">
+<input id="descricao" placeholder="Descrição">
+<button onclick="voz('descricao')">🎤</button>
+
+<input id="valor" placeholder="Valor">
+<button onclick="voz('valor')">🎤</button>
+
+<input type="number" id="parcelas" value="1">
+
+<select id="forma">
+<option>Bst</option><option>Std</option><option>Sx</option><option>BB</option>
+<option>MC</option><option>Bmp</option><option>Mp</option><option>Dss</option>
+</select>
+
+<select id="categoria">
+<option>Alimentação</option><option>Marilene</option><option>Deise</option>
+<option>Marisa</option><option>Empréstimos</option><option>Residência</option>
+<option>Outras despesas</option><option>Outras receitas</option>
+<option>Luiz</option><option>Rosane</option><option>Saúde</option>
+<option>Supermercado</option><option>Viagens</option><option>Poa</option>
+<option>Andresa</option><option>Amanda</option><option>AirCross</option><option>Mila</option>
+</select>
+
+<input id="quem" placeholder="Quem gastou">
+<button onclick="voz('quem')">🎤</button>
+
+<button onclick="salvar()">Salvar</button>
+
+<table>
+<thead><tr><th>Data</th><th>Desc</th><th>Valor</th><th></th></tr></thead>
+<tbody id="lista"></tbody>
+</table>
+
+<script>
+let dados=JSON.parse(localStorage.getItem("dados")||"[]");
+
+function salvar(){
+ dados.push({
+  tipo:tipo.value,
+  data:data.value,
+  descricao:descricao.value,
+  valor:normaliza(valor.value),
+  parcelas:parcelas.value,
+  forma:forma.value,
+  categoria:categoria.value,
+  quem:quem.value
+ });
+ localStorage.setItem("dados",JSON.stringify(dados));
+ listar();
+}
+
+function listar(){
+ lista.innerHTML="";
+ dados.forEach((d,i)=>{
+  lista.innerHTML+=`<tr>
+   <td>${d.data}</td>
+   <td>${d.descricao}</td>
+   <td>${d.valor.toFixed(2)}</td>
+   <td><button onclick="del(${i})">X</button></td>
+  </tr>`;
+ });
+}
+
+function del(i){
+ dados.splice(i,1);
+ localStorage.setItem("dados",JSON.stringify(dados));
+ listar();
+}
+
+function voz(c){
+ if(!('webkitSpeechRecognition'in window)){
+  alert("Voz não suportada");
+  return;
+ }
+ let r=new webkitSpeechRecognition();
+ r.lang="pt-BR";
+ r.onresult=e=>document.getElementById(c).value=e.results[0][0].transcript;
+ r.start();
+}
+
+function normaliza(t){
+ t=t.toLowerCase()
+  .replace(/ com /g,".")
+  .replace(/,/g,".")
+  .replace(/[^\d.]/g,"");
+ return parseFloat(t)||0;
+}
+
+listar();
+</script>
+
+</body>
+</html>
